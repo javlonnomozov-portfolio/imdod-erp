@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Bosh sahifa | Imdod Books{% endblock %}
+
+{% block content %}
+
+<!-- TITLE -->
+<h1 class="text-xl sm:text-2xl font-semibold mb-4">
+    Imdod books – kitoblar maskani
+</h1>
+
+<!-- HERO IMAGES -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+    <img
+        src="https://picsum.photos/800/400?random=1"
+        class="rounded-xl shadow object-cover w-full h-60 sm:h-72"
+        alt="hero"
+    >
+    <img
+        src="https://picsum.photos/800/400?random=2"
+        class="rounded-xl shadow object-cover w-full h-60 sm:h-72"
+        alt="hero"
+    >
+</div>
+
+<!-- RECOMMENDED -->
+<h2 class="text-lg font-semibold mb-4">
+    Tavsiya etilgan mahsulotlar:
+</h2>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    
+    {% for i in range(6) %}
+    <div class="bg-white rounded-xl shadow hover:shadow-lg transition overflow-hidden">
+        <img
+            src="https://picsum.photos/300/400?random={{ i }}"
+            class="w-full h-40 object-cover"
+            alt="book"
+        >
+
+        <div class="p-3 text-sm">
+            <p class="font-medium leading-snug mb-1">
+                Kitob nomi {{ i + 1 }}
+            </p>
+            <p class="text-green-600 font-semibold">
+                {{ 20000 + i * 5000 }} so‘m
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

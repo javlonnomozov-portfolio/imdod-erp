@@ -1,0 +1,96 @@
+Quyida ERP + Telegram bot MVP uchun **to‘liq va toza fayl strukturasi** berilgan. Bu struktura Flask, SQLAlchemy 2.x va Telebot uchun moslangan va keyingi bosqichlarda birma-bir to‘ldirib boramiz.
+
+---
+
+## 📁 Loyiha ildizi
+
+```
+erp_telegram/
+│
+├── run.py                     # Flask + Telegram start point ✅
+├── config.py                  # Environment, DB, Telegram config ✅
+├── requirements.txt ✅
+├── README.md ✅
+│
+├── db.py # engine, Base, SessionLocal # scoped_session, helpers  ✅
+│
+├── models/  ✅
+│   ├── __init__.py
+│   ├── user.py                # User modeli
+│   ├── product.py             # Product modeli
+│   ├── barcode.py             # Barcode modeli
+│   ├── sale.py                # Sale modeli
+│   ├── sale_item.py           # SaleItem modeli
+│   └── settings.py            # Settings modeli
+│
+├── services/
+│   ├── __init__.py
+│   ├── auth_service.py        # Login, register, permissions
+│   ├── product_service.py     # Product search, stock logic
+│   ├── cart_service.py        # Temporary sale (savatcha)
+│   └── sale_service.py        # Finalize, cancel, history
+│
+├── routes/
+│   ├── __init__.py
+│   ├── mvp/
+│   │   ├── __init__.py
+│   │   ├── auth.py             # /login, /profile
+│   │   └── pages.py            # dashboard, products, sales
+│   │
+│   └── api/
+│       ├── __init__.py
+│       └── sale.py             # (optional) finalize API
+│
+├── bot/
+│   ├── __init__.py
+│   ├── bot_instance.py        # TeleBot init
+│   └── handlers/
+│       ├── __init__.py
+│       ├── common.py          # /start, /help
+│       ├── auth.py            # Telegram register/login
+│       └── sale.py            # /sale flow + inline buttons
+│
+├── templates/
+│   ├── base.html
+│   ├── auth/
+│   │   ├── login.html
+│   │   └── profile.html
+│   └── pages/
+│       ├── dashboard.html
+│       ├── products.html
+│       └── sales.html
+│
+├── static/
+│   ├── css/
+│   │   └── tailwind.css
+│   └── js/
+│       └── scanner.js         # Barcode scanner input
+│
+└── utils/
+    ├── __init__.py
+    ├── security.py            # password hash, token
+    ├── telegram.py            # msg delete, keyboards
+    └── time.py                # TTL, expiry helpers
+```
+
+---
+
+## 📌 Muhim qoidalar
+
+* **Telegram va Web hech qachon bevosita model bilan ishlamaydi**
+* Barcha biznes logika `services/` ichida bo‘ladi
+* SQLAlchemy session faqat service darajasida ochiladi
+* Telegram handler = UI layer
+* Flask route = UI layer
+
+---
+
+## ▶️ Keyingi qadam
+
+Agar rozilik bersangiz, **1-qadam** sifatida quyidan birini boshlaymiz:
+
+1️⃣ `config.py` va `run.py` (project ishga tushishi)
+2️⃣ `db/__init__.py` (SQLAlchemy 2.x to‘g‘ri setup)
+3️⃣ `models/user.py` (User + role modeli)
+
+👉 Qaysisidan boshlaymiz?
