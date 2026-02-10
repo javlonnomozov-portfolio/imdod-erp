@@ -34,8 +34,8 @@ erp_telegram/
 │   ├── __init__.py
 │   ├── mvp/
 │   │   ├── __init__.py
-│   │   ├── auth.py             # /login, /profile
-│   │   └── pages.py            # dashboard, products, sales
+│   │   ├── auth.py             # /login, /profile ✅ (servise ga ulanmagan)
+│   │   └── pages.py            # dashboard, products, sales ✅ (servisega ulanmagan)
 │   │
 │   └── api/
 │       ├── __init__.py
@@ -53,11 +53,12 @@ erp_telegram/
 ├── templates/
 │   ├── base.html
 │   ├── auth/
-│   │   ├── login.html
+│   │   ├── login.html ✅
 │   │   └── profile.html
 │   └── pages/
 │       ├── dashboard.html
 │       ├── products.html
+│       ├── home.html ✅
 │       └── sales.html
 │
 ├── static/

@@ -17,9 +17,20 @@ WEB_LOGIN_URL = "http://localhost:5000/login"
 @bot.message_handler(commands=["start", "register"])
 def start_register(message):
     tg_id = message.from_user.id
-    _registration_sessions[tg_id] = {"step": "username"}
-    bot.send_message(tg_id, "Salom! Ro‘yxatdan o‘tish uchun avvalo username kiriting:")
-
+    
+    with get_session() as db:
+        # 1. Bazadan foydalanuvchini izlaymiz
+        existing_user = db.query(User).filter(User.id == tg_id).first()
+        
+        if existing_user:
+            # Agar foydalanuvchi allaqachon mavjud bo'lsa
+            bot.send_message(
+                tg_id, 
+                f"Siz allaqachon ro'yxatdan o'tgansiz!\n"
+                f"Username: {existing_user.username}\n"
+                f"Login qilish uchun: {WEB_LOGIN_URL}"
+            )
+            return
 
 # ===============================
 # Registration step handler
@@ -32,33 +43,69 @@ def registration_steps(message):
     text = message.text.strip()
 
     with get_session() as db:
+        # 1. USERNAME QABUL QILISH
         if step == "username":
-            # Tekshiramiz username band emasligini
             existing = db.query(User).filter(User.username == text.lower()).first()
             if existing:
-                bot.send_message(tg_id, f"Username '{text}' band. Boshqa username kiriting:")
+                bot.send_message(tg_id, f"❌ Username '{text}' band. Boshqasini kiriting:")
                 return
+            
             session_data["username"] = text
             session_data["step"] = "password"
-            bot.send_message(tg_id, "Yaxshi! Endi parol kiriting:")
+            bot.send_message(tg_id, "🔐 Endi parol kiriting (xavfsizlik uchun xabaringiz o'chiriladi):")
             return
 
+        # 2. PAROL QABUL QILISH
         elif step == "password":
-            password = text
+            # Foydalanuvchi yozgan parolni darhol o'chirish
+            try:
+                bot.delete_message(message.chat.id, message.message_id)
+            except Exception:
+                pass # Agar botda o'chirish huquqi bo'lmasa xato bermasligi uchun
+
+            session_data["temp_password"] = text
+            session_data["step"] = "confirm_password"
+            bot.send_message(tg_id, "🔄 Tasdiqlash uchun parolni qayta kiriting:")
+            return
+
+        # 3. PAROLNI TASDIQLASH
+        elif step == "confirm_password":
+            # Tasdiqlash xabarini ham o'chirish
+            try:
+                bot.delete_message(message.chat.id, message.message_id)
+            except Exception:
+                pass
+
+            if text != session_data["temp_password"]:
+                session_data["step"] = "password" # Qayta boshidan so'rash
+                bot.send_message(tg_id, "⚠️ Parollar mos kelmadi! Iltimos, qaytadan parol kiriting:")
+                return
+
+            # Hamma ma'lumot to'g'ri bo'lsa bazaga saqlash
             username = session_data["username"]
+            password = text
 
-            # Foydalanuvchi yaratish
-            user = User(id=tg_id, username=username)
-            user.set_password(password)
-            db.add(user)
+            try:
+                admin_exists = db.query(User.id).filter(
+                User.role == 'admin'
+                ).first()
+                role = 'admin' if not admin_exists else 'user'
+                
+                user = User(id=tg_id, username=username)
+                # user = User(id=tg_id, username=username, role=role)
 
-            # Tugatish
-            bot.send_message(
-                tg_id,
-                f"✅ Ro‘yxatdan o‘tdingiz!\n"
-                f"Web login uchun link: {WEB_LOGIN_URL}\n"
-                f"Username: {username}"
-            )
+                user.set_password(password)
+                db.add(user)
+                db.commit() # Ma'lumotlarni saqlash
 
-            # Telegramda parolni saqlamaymiz!
-            _registration_sessions.pop(tg_id)
+                bot.send_message(
+                    tg_id,
+                    f"✅ Tabriklaymiz! Ro‘yxatdan muvaffaqiyatli o‘tdingiz.\n"
+                    f"Username: {username}\n"
+                    f"Web login: {WEB_LOGIN_URL}"
+                )
+            except Exception as e:
+                db.rollback()
+                bot.send_message(tg_id, "❌ Xatolik yuz berdi. Iltimos keyinroq urinib ko'ring.")
+            finally:
+                _registration_sessions.pop(tg_id, None)

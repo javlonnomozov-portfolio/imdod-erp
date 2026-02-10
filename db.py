@@ -26,6 +26,7 @@
   """
 from __future__ import annotations
 from config import DATABASE_URL
+print("DATABASE_URL:",DATABASE_URL)
 
 import os
 from contextlib import contextmanager
